@@ -4,6 +4,7 @@ function SkillsList(props) {
   const skills = props.skills;
   const setSkills = props.setSkills;
   const [newSkill, setNewSkill] = useState('');
+  const [message, setMessage] = useState('');
 
   function removeSkill(skillToRemove) {
     const updatedSkills = skills.filter(function (skill) {
@@ -13,11 +14,23 @@ function SkillsList(props) {
   }
 
   function addSkill() {
-    if (newSkill.trim() === '') {
+    const trimmed = newSkill.trim();
+    if (trimmed === '') {
       return;
     }
-    setSkills([...skills, newSkill]);
+
+    const alreadyThere = skills.some(function (skill) {
+      return skill.toLowerCase() === trimmed.toLowerCase();
+    });
+
+    if (alreadyThere) {
+      setMessage(trimmed + ' is already in your list.');
+      return;
+    }
+
+    setSkills([...skills, trimmed]);
     setNewSkill('');
+    setMessage('');
   }
 
   return (
@@ -28,11 +41,13 @@ function SkillsList(props) {
         value={newSkill}
         onChange={function (event) {
           setNewSkill(event.target.value);
+          setMessage('');
         }}
         placeholder="Add a new skill"
       />
       <button onClick={addSkill}>Add</button>
 
+      {message && <p>{message}</p>}
       {skills.length === 0 && <p>No skills yet. Add one above!</p>}
 
       <ul>
